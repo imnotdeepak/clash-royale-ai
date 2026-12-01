@@ -15,7 +15,9 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 import numpy as np
-from royalegym import make_env
+from pathlib import Path
+
+from royalegym import ReplayRecorder, RustEngine, make_env, save_trace, verify_trace
 
 from royale_ai.adapters.episode import outcome_for, resolve_end
 from royale_ai.adapters.seats import SEATS, other_seat, team_of
@@ -41,6 +43,8 @@ class GameRow:
     ticks: int
     agent_plays: int
     illegal_overrides: int
+    agent_crowns: int = 0
+    opponent_crowns: int = 0
 
 
 @dataclass
@@ -104,6 +108,10 @@ class EvalResult:
             "by_seat": {s: t[s].summary() for s in SEATS},
             "illegal_overrides": sum(r.illegal_overrides for r in self.rows),
             "mean_ticks": float(np.mean([r.ticks for r in self.rows])) if self.rows else 0.0,
+            "mean_crowns": {
+                "agent": float(np.mean([r.agent_crowns for r in self.rows])) if self.rows else 0.0,
+                "opponent": float(np.mean([r.opponent_crowns for r in self.rows])) if self.rows else 0.0,
+            },
         }
 
 
@@ -118,10 +126,15 @@ def play_game(
     seed: int, agent_seat: str, agent_pilot: str, opponent_pilot: str,
     agent_deck: str = "hog_26", opponent_deck: str = "hog_26",
     on_step: Callable[[dict, dict], None] | None = None,
+    replay_path: Path | None = None,
 ) -> GameRow:
+    """Play one match. With ``replay_path`` the match is recorded, saved there and re-verified
+    against a fresh engine; a replay divergence raises."""
     opp_seat = other_seat(agent_seat)
     decks = {agent_seat: list(DECKS[agent_deck]), opp_seat: list(DECKS[opponent_deck])}
     env = make_env(deck=[decks["blue"], decks["red"]], engine="rust")
+    if replay_path is not None:
+        env.recorder = ReplayRecorder()
     obs, _ = env.reset(seed=seed)
     bots = {agent_seat: _build(agent_pilot, env, agent_seat), opp_seat: _build(opponent_pilot, env, opp_seat)}
     rng = np.random.default_rng(seed)
@@ -145,7 +158,15 @@ def play_game(
             break
     end = resolve_end(term[agent_seat], trunc[agent_seat])
     outcome = outcome_for(info[agent_seat].get("winner", -1), team_of(agent_seat), end.terminated)
-    return GameRow(seed, agent_seat, outcome, int(info["blue"]["tick"]), plays, illegal)
+    if replay_path is not None:
+        save_trace(env.recorder.trace, Path(replay_path))
+        div = verify_trace(env.recorder.trace, RustEngine())
+        if div:
+            raise RuntimeError(f"replay {replay_path} diverged at {len(div)} points")
+    players = env.engine.state().players
+    crowns = {s: int(players[team_of(s)].crowns) for s in SEATS}
+    return GameRow(seed, agent_seat, outcome, int(info["blue"]["tick"]), plays, illegal,
+                   crowns[agent_seat], crowns[opp_seat])
 
 
 def evaluate(

@@ -1,0 +1,23 @@
+# Measured pilot-strength labels (MASTER_PLAN §5.6, P1). Version: pilot_strength_v1.
+# Source: scripts/run_baselines.py at commit 540fab2 + working tree, Hog 2.6 mirror, seed manifest
+# hog_mirror_v1 (validation split, 200 seeds x 2 seats = 400 games per pairing, 11,200 games,
+# 0 illegal overrides, 0 undecided). Full results: reports/p1_baselines_v1.json.
+#
+# `tier` in opponents/registry.py is the implementation category and is NOT changed here.
+# `label` is the measured strength, which is what reports and opponent sampling should use.
+# Ratings: Bradley-Terry, draw = 1/2, Elo-like scale with random_legal = 0, on this pool only.
+#
+# Tier violations found (registered simple_scripted, but weaker than random_legal):
+#   first_affordable: scores 0.101 vs random_legal (400 games)
+#   push:             scores 0.390 vs random_legal (400 games)
+version: pilot_strength_v1
+deck: hog_26
+labels:            # strongest first
+  hog_cycle:        {rating: 1248.0, label: strong_scripted}
+  patient:          {rating: 290.2,  label: above_random}
+  defend:           {rating: 51.2,   label: random_level}
+  random_legal:     {rating: 0.0,    label: random_level}
+  push:             {rating: -1.4,   label: random_level}
+  first_affordable: {rating: -427.1, label: below_random}
+  noop:             {rating: -1436.3, label: passive}
+label_order: [passive, below_random, random_level, above_random, strong_scripted]

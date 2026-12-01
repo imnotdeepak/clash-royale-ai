@@ -1,0 +1,188 @@
+"""P1 baselines: paired, seat-swapped round-robin of the registered Hog 2.6 pilots.
+
+    .\\.venv\\Scripts\\python.exe scripts\\run_baselines.py [--split validation] [--limit N]
+        [--workers 10] [--replay-seeds 1] [--out runs/p1_baselines]
+
+Every unordered pilot pair (mirrors included) plays every seed of the chosen split of the frozen
+``hog_mirror_v1`` manifest twice: pilot A on ``blue`` and on ``red``. Because seats are swapped
+on the same seed, A-vs-B also gives B-vs-A. Outputs (in --out):
+
+  rows.jsonl       one line per game
+  summary.json     per-pairing tallies, G2 baseline tables, Bradley-Terry ratings,
+                   tier-consistency check, provenance
+  replays/         verified replays + manifests for the first --replay-seeds seeds per pairing
+
+Validation seeds are used for baselines; the test split is never touched by this script unless
+asked for explicitly with --split test.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import asdict
+from itertools import combinations_with_replacement
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_PILOTS = ("noop", "random_legal", "first_affordable", "defend", "push", "patient", "hog_cycle")
+G2_BENCHMARKS = ("hog_mirror_random_legal", "hog_mirror_noop", "hog_mirror_scripted")
+
+
+def _task(a: str, b: str, seed: int, replay_dir: str | None) -> list[dict]:
+    from royale_ai.benchmarks.runner import play_game
+
+    rows = []
+    for seat in ("blue", "red"):
+        rp = None
+        if replay_dir:
+            rp = Path(replay_dir) / f"hog26_{a}_vs_{b}_seed{seed}_{seat}.msgpack"
+        r = play_game(seed, seat, a, b, replay_path=rp)
+        rows.append({"agent_pilot": a, "opponent_pilot": b, **asdict(r)})
+    return rows
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--split", default="validation", choices=["validation", "test"])
+    ap.add_argument("--limit", type=int, default=None, help="use only the first N seeds (smoke runs)")
+    ap.add_argument("--workers", type=int, default=10)
+    ap.add_argument("--replay-seeds", type=int, default=1)
+    ap.add_argument("--pilots", nargs="+", default=list(DEFAULT_PILOTS))
+    ap.add_argument("--out", default=str(ROOT / "runs" / "p1_baselines"))
+    a = ap.parse_args()
+
+    from royalegym import RustEngine
+
+    from royale_ai.benchmarks import registry
+    from royale_ai.benchmarks import seeds as seed_manifests
+    from royale_ai.benchmarks.ratings import bradley_terry, elo_scale, tier_violations
+    from royale_ai.benchmarks.runner import EvalResult, GameRow
+    from royale_ai.opponents.registry import get_pilot
+    from royale_ai.telemetry.manifest import build_manifest, source_commit, write_manifest
+
+    manifest = seed_manifests.load(ROOT / "configs" / "seeds" / "hog_mirror_v1.yaml")
+    seeds = list(manifest[a.split])[: a.limit]
+    tiers = {p: get_pilot(p).tier for p in a.pilots}
+    benchmarks = registry.load_benchmarks(registry.CONFIGS)
+    out = Path(a.out)
+    rdir = out / "replays"
+    rdir.mkdir(parents=True, exist_ok=True)
+
+    pairs = list(combinations_with_replacement(a.pilots, 2))
+    jobs = [(x, y, s, str(rdir) if i < a.replay_seeds else None)
+            for x, y in pairs for i, s in enumerate(seeds)]
+    print(f"{len(pairs)} pairings x {len(seeds)} seeds x 2 seats = {2 * len(jobs)} games, {a.workers} workers")
+
+    t0 = time.time()
+    rows: list[dict] = []
+    with ProcessPoolExecutor(max_workers=a.workers) as ex:
+        futs = [ex.submit(_task, *j) for j in jobs]
+        for k, f in enumerate(as_completed(futs), 1):
+            rows.extend(f.result())
+            if k % 500 == 0 or k == len(futs):
+                print(f"  {k}/{len(futs)} seed-pairs done, {time.time() - t0:.0f}s", flush=True)
+    rows.sort(key=lambda r: (r["agent_pilot"], r["opponent_pilot"], r["seed"], r["agent_seat"]))
+    with (out / "rows.jsonl").open("w", encoding="utf-8") as fh:
+        for r in rows:
+            fh.write(json.dumps(r) + "\n")
+
+    # ---- per-pairing results, both directions
+    flip = {"win": "loss", "loss": "win", "draw": "draw", "not_applicable": "not_applicable"}
+    pair_results: dict[tuple[str, str], EvalResult] = {}
+    for x, y in pairs:
+        fwd = EvalResult(x, y, "hog_26", "hog_26")
+        rev = EvalResult(y, x, "hog_26", "hog_26")
+        for r in rows:
+            if (r["agent_pilot"], r["opponent_pilot"]) != (x, y):
+                continue
+            g = GameRow(**{k: r[k] for k in GameRow.__dataclass_fields__})
+            fwd.rows.append(g)
+            if x != y:
+                rev.rows.append(GameRow(g.seed, "red" if g.agent_seat == "blue" else "blue", flip[g.outcome],
+                                        g.ticks, -1, 0, g.opponent_crowns, g.agent_crowns))
+        pair_results[(x, y)] = fwd
+        if x != y:
+            pair_results[(y, x)] = rev
+
+    scores = {}
+    for (x, y), res in pair_results.items():
+        if x == y:
+            continue
+        t = res.tallies()["overall"]
+        scores[(x, y)] = (t.wins + 0.5 * t.draws, t.wins + t.losses + t.draws)
+
+    strengths = bradley_terry(a.pilots, scores)
+    elo = elo_scale(strengths, anchor="random_legal" if "random_legal" in a.pilots else a.pilots[0])
+    violations = tier_violations(tiers, scores)
+    undecided = sum(r["outcome"] == "not_applicable" for r in rows)
+    illegal = sum(r["illegal_overrides"] for r in rows)
+
+    g2 = {}
+    for bid in G2_BENCHMARKS:
+        opp = benchmarks[bid].pilot
+        if opp in a.pilots:
+            g2[bid] = {"opponent_pilot": opp, "rows": {p: pair_results[(p, opp)].summary() for p in a.pilots}}
+
+    matrix = {x: {y: round(scores[(x, y)][0] / scores[(x, y)][1], 4) if (x, y) in scores else None
+                  for y in a.pilots} for x in a.pilots}
+
+    eng = RustEngine()
+    summary = {
+        "run": "p1_baselines",
+        "source_commit": source_commit(),
+        "seed_manifest": manifest["manifest_id"],
+        "seed_manifest_sha256": manifest["sha256"],
+        "split": a.split,
+        "seeds": len(seeds),
+        "games_per_pairing": 2 * len(seeds),
+        "games_total": len(rows),
+        "deck": "hog_26",
+        "benchmark_registry": "benchmarks_v1",
+        "wall_seconds": round(time.time() - t0, 1),
+        "illegal_overrides_total": illegal,
+        "undecided_games": undecided,
+        "pilot_tiers": tiers,
+        "rating": {"method": "bradley_terry_mm, draw=1/2, prior=0.5 virtual draws per pair",
+                   "scale": "400*log10, random_legal = 0", "elo_like": dict(sorted(elo.items(), key=lambda kv: -kv[1]))},
+        "tier_violations": violations,
+        "score_matrix_row_vs_col": matrix,
+        "g2_baselines": g2,
+        "pairings": {f"{x}__vs__{y}": pair_results[(x, y)].summary() for x, y in pairs},
+    }
+    (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+
+    # provenance for each saved replay
+    seed_hash = {manifest["manifest_id"]: manifest["sha256"]}
+    for r in rows:
+        stem = f"hog26_{r['agent_pilot']}_vs_{r['opponent_pilot']}_seed{r['seed']}_{r['agent_seat']}"
+        if (rdir / f"{stem}.msgpack").exists():
+            m = build_manifest(
+                experiment_id=f"p1_baselines_{stem}", engine=eng,
+                config={"script": "scripts/run_baselines.py", "agent_pilot": r["agent_pilot"]},
+                agent_deck="hog_26", opponent_deck="hog_26", opponent_pilot=r["opponent_pilot"],
+                pilot_strength_tier=tiers[r["opponent_pilot"]], seat=r["agent_seat"], seed=r["seed"],
+                deck_split_version="deck_splits_v0_draft", seed_manifest_hashes=seed_hash,
+                evaluation_suite_version="benchmarks_v1", terminated=r["outcome"] != "not_applicable",
+                truncated=r["outcome"] == "not_applicable", outcome=r["outcome"],
+                extra={"replay": f"{stem}.msgpack", "replay_verified": True, "ticks": r["ticks"]},
+            )
+            write_manifest(m, rdir / f"{stem}.manifest.yaml")
+
+    print(f"\ndone in {time.time() - t0:.0f}s; illegal_overrides={illegal} undecided={undecided}")
+    print("ratings (random_legal = 0):", summary["rating"]["elo_like"])
+    print("tier violations:", violations or "none")
+    for bid, b in g2.items():
+        print(f"\n{bid} (opponent {b['opponent_pilot']}), score rate / W-D-L per reference pilot:")
+        for p, s in b["rows"].items():
+            o = s["overall"]
+            print(f"  {p:17s} score={o['score_rate']:.3f}  W{o['wins']}-D{o['draws']}-L{o['losses']}"
+                  f"  blue {s['by_seat']['blue']['score_rate']:.3f} red {s['by_seat']['red']['score_rate']:.3f}")
+    print("\nwrote", out / "summary.json")
+    return 0 if illegal == 0 else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
