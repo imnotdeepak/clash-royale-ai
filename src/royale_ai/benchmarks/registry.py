@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[3]
 CONFIGS = ROOT / "configs"
 
 STATUSES = {"active", "pending_admission", "blocked", "not_before_phase"}
+ADMITTED = {"validated", "admitted"}  # deck admission states that allow an active benchmark
 REQUIRED_G2 = {"hog_mirror_random_legal", "hog_mirror_noop"}
 SCENARIO_IDS = (
     "legal_play_basics", "wait_under_pressure", "cannon_hog_pull", "ice_golem_kite",
@@ -93,8 +94,8 @@ def validate_benchmarks(doc: dict[str, Any], decks: dict[str, dict[str, Any]]) -
                 raise RegistryError(f"{bid}: agent_seats must be exactly [blue, red], got {seats}")
         if b["status"] == "active" and b.get("opponent_deck"):
             adm = decks[b["opponent_deck"]]["admission"]["status"]
-            if adm.startswith("pending"):
-                raise RegistryError(f"{bid}: active but {b['opponent_deck']} is {adm}")
+            if adm not in ADMITTED:
+                raise RegistryError(f"{bid}: active but {b['opponent_deck']} is {adm} (pending, not admitted)")
         out[bid] = Benchmark(bid, b["phase"], b["status"], b)
     missing = REQUIRED_G2 - set(out)
     if missing:

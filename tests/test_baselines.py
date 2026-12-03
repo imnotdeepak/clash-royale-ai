@@ -72,3 +72,19 @@ def test_measured_strength_labels_cover_pilots_and_are_ordered() -> None:
     assert report["illegal_overrides_total"] == 0 and report["games_total"] == 11_200
     for p, v in labels.items():
         assert v["rating"] == report["rating"]["elo_like"][p]
+
+
+def test_crossdeck_giant_report_is_complete_and_clean() -> None:
+    import json
+    from pathlib import Path
+
+    from royale_ai.benchmarks.registry import load_deck_configs
+
+    root = Path(__file__).resolve().parents[1]
+    rep = json.loads((root / "reports" / "p1_crossdeck_starter_giant_v1.json").read_text(encoding="utf-8"))
+    eligible = load_deck_configs()["starter_giant"]["eligible_pilots"]
+    assert rep["opponent_deck"] == "starter_giant" and rep["opponent_deck_label"] == "weak-pilot exploratory"
+    assert rep["illegal_overrides_total"] == 0 and rep["undecided_games"] == 0
+    assert {k.split("__vs__")[1] for k in rep["pairings"]} == set(eligible)
+    assert all(v["overall"]["games"] == 400 for v in rep["pairings"].values())
+    assert "hog_cycle" not in {k.split("__vs__")[1] for k in rep["pairings"]}  # §5.7

@@ -6,5 +6,6 @@ forms: basic            # no evolutions / heroes (§5.1)
 levels: engine_default  # tournament standard, level 11 as shipped by royalesim
 roles: [agent, mirror_opponent]
 admission:
-  status: g0_audit       # becomes `validated` when G0 passes
+  status: validated      # G0 passed, signed off 2026-11-23
   gate: G0
+  evidence: tests/test_hog_card_fidelity.py (f01-f22)

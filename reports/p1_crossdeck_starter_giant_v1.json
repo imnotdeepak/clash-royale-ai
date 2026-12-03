@@ -1,0 +1,828 @@
+{
+ "run": "p1_crossdeck_starter_giant",
+ "source_commit": "ef126af43471b9e704116f83a2421f93f3978150-dirty",
+ "seed_manifest": "hog_mirror_v1",
+ "seed_manifest_sha256": "47aeede5e042ea23337b8ad68d58554f5a7ad6511fbef86c07d43d04b7fd3d6b",
+ "split": "validation",
+ "seeds": 200,
+ "games_per_pairing": 400,
+ "games_total": 6000,
+ "agent_deck": "hog_26",
+ "opponent_deck": "starter_giant",
+ "opponent_deck_label": "weak-pilot exploratory",
+ "wall_seconds": 543.4,
+ "illegal_overrides_total": 0,
+ "undecided_games": 0,
+ "pairings": {
+  "noop__vs__random_legal": {
+   "agent_pilot": "noop",
+   "opponent_pilot": "random_legal",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "random",
+   "overall": {
+    "wins": 0,
+    "losses": 400,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.0,
+    "win_rate_ci95": [
+     0.0,
+     0.0095
+    ],
+    "score_rate": 0.0
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    },
+    "red": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 2861.09,
+   "mean_crowns": {
+    "agent": 0.0,
+    "opponent": 2.8225
+   }
+  },
+  "noop__vs__first_affordable": {
+   "agent_pilot": "noop",
+   "opponent_pilot": "first_affordable",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 0,
+    "losses": 400,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.0,
+    "win_rate_ci95": [
+     0.0,
+     0.0095
+    ],
+    "score_rate": 0.0
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    },
+    "red": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 2408.15,
+   "mean_crowns": {
+    "agent": 0.0,
+    "opponent": 3.0
+   }
+  },
+  "noop__vs__defend": {
+   "agent_pilot": "noop",
+   "opponent_pilot": "defend",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 0,
+    "losses": 400,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.0,
+    "win_rate_ci95": [
+     0.0,
+     0.0095
+    ],
+    "score_rate": 0.0
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    },
+    "red": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 3042.4175,
+   "mean_crowns": {
+    "agent": 0.0,
+    "opponent": 2.765
+   }
+  },
+  "noop__vs__push": {
+   "agent_pilot": "noop",
+   "opponent_pilot": "push",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 0,
+    "losses": 400,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.0,
+    "win_rate_ci95": [
+     0.0,
+     0.0095
+    ],
+    "score_rate": 0.0
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    },
+    "red": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 1942.6825,
+   "mean_crowns": {
+    "agent": 0.0,
+    "opponent": 3.0
+   }
+  },
+  "noop__vs__patient": {
+   "agent_pilot": "noop",
+   "opponent_pilot": "patient",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 0,
+    "losses": 400,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.0,
+    "win_rate_ci95": [
+     0.0,
+     0.0095
+    ],
+    "score_rate": 0.0
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    },
+    "red": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 2232.0625,
+   "mean_crowns": {
+    "agent": 0.0,
+    "opponent": 2.925
+   }
+  },
+  "random_legal__vs__random_legal": {
+   "agent_pilot": "random_legal",
+   "opponent_pilot": "random_legal",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "random",
+   "overall": {
+    "wins": 45,
+    "losses": 355,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.1125,
+    "win_rate_ci95": [
+     0.0851,
+     0.1472
+    ],
+    "score_rate": 0.1125
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 22,
+     "losses": 178,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.11,
+     "win_rate_ci95": [
+      0.0738,
+      0.1609
+     ],
+     "score_rate": 0.11
+    },
+    "red": {
+     "wins": 23,
+     "losses": 177,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.115,
+     "win_rate_ci95": [
+      0.0779,
+      0.1666
+     ],
+     "score_rate": 0.115
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 3612.545,
+   "mean_crowns": {
+    "agent": 0.54,
+    "opponent": 1.8625
+   }
+  },
+  "random_legal__vs__first_affordable": {
+   "agent_pilot": "random_legal",
+   "opponent_pilot": "first_affordable",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 9,
+    "losses": 391,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.0225,
+    "win_rate_ci95": [
+     0.0119,
+     0.0422
+    ],
+    "score_rate": 0.0225
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 6,
+     "losses": 194,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.03,
+     "win_rate_ci95": [
+      0.0138,
+      0.0639
+     ],
+     "score_rate": 0.03
+    },
+    "red": {
+     "wins": 3,
+     "losses": 197,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.015,
+     "win_rate_ci95": [
+      0.0051,
+      0.0432
+     ],
+     "score_rate": 0.015
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 3630.985,
+   "mean_crowns": {
+    "agent": 0.6775,
+    "opponent": 2.61
+   }
+  },
+  "random_legal__vs__defend": {
+   "agent_pilot": "random_legal",
+   "opponent_pilot": "defend",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 0,
+    "losses": 400,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.0,
+    "win_rate_ci95": [
+     0.0,
+     0.0095
+    ],
+    "score_rate": 0.0
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    },
+    "red": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 3586.075,
+   "mean_crowns": {
+    "agent": 0.0375,
+    "opponent": 1.255
+   }
+  },
+  "random_legal__vs__push": {
+   "agent_pilot": "random_legal",
+   "opponent_pilot": "push",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 5,
+    "losses": 395,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.0125,
+    "win_rate_ci95": [
+     0.0054,
+     0.0289
+    ],
+    "score_rate": 0.0125
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 3,
+     "losses": 197,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.015,
+     "win_rate_ci95": [
+      0.0051,
+      0.0432
+     ],
+     "score_rate": 0.015
+    },
+    "red": {
+     "wins": 2,
+     "losses": 198,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.01,
+     "win_rate_ci95": [
+      0.0027,
+      0.0357
+     ],
+     "score_rate": 0.01
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 2643.5225,
+   "mean_crowns": {
+    "agent": 0.4925,
+    "opponent": 2.925
+   }
+  },
+  "random_legal__vs__patient": {
+   "agent_pilot": "random_legal",
+   "opponent_pilot": "patient",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 29,
+    "losses": 371,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.0725,
+    "win_rate_ci95": [
+     0.051,
+     0.1022
+    ],
+    "score_rate": 0.0725
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 14,
+     "losses": 186,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.07,
+     "win_rate_ci95": [
+      0.0422,
+      0.1141
+     ],
+     "score_rate": 0.07
+    },
+    "red": {
+     "wins": 15,
+     "losses": 185,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.075,
+     "win_rate_ci95": [
+      0.046,
+      0.12
+     ],
+     "score_rate": 0.075
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 2905.7225,
+   "mean_crowns": {
+    "agent": 0.6625,
+    "opponent": 2.6825
+   }
+  },
+  "hog_cycle__vs__random_legal": {
+   "agent_pilot": "hog_cycle",
+   "opponent_pilot": "random_legal",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "random",
+   "overall": {
+    "wins": 400,
+    "losses": 0,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 1.0,
+    "win_rate_ci95": [
+     0.9905,
+     1.0
+    ],
+    "score_rate": 1.0
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 200,
+     "losses": 0,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 1.0,
+     "win_rate_ci95": [
+      0.9812,
+      1.0
+     ],
+     "score_rate": 1.0
+    },
+    "red": {
+     "wins": 200,
+     "losses": 0,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 1.0,
+     "win_rate_ci95": [
+      0.9812,
+      1.0
+     ],
+     "score_rate": 1.0
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 3200.635,
+   "mean_crowns": {
+    "agent": 2.425,
+    "opponent": 0.0225
+   }
+  },
+  "hog_cycle__vs__first_affordable": {
+   "agent_pilot": "hog_cycle",
+   "opponent_pilot": "first_affordable",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 400,
+    "losses": 0,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 1.0,
+    "win_rate_ci95": [
+     0.9905,
+     1.0
+    ],
+    "score_rate": 1.0
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 200,
+     "losses": 0,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 1.0,
+     "win_rate_ci95": [
+      0.9812,
+      1.0
+     ],
+     "score_rate": 1.0
+    },
+    "red": {
+     "wins": 200,
+     "losses": 0,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 1.0,
+     "win_rate_ci95": [
+      0.9812,
+      1.0
+     ],
+     "score_rate": 1.0
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 3312.71,
+   "mean_crowns": {
+    "agent": 2.4425,
+    "opponent": 0.015
+   }
+  },
+  "hog_cycle__vs__defend": {
+   "agent_pilot": "hog_cycle",
+   "opponent_pilot": "defend",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 399,
+    "losses": 1,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.9975,
+    "win_rate_ci95": [
+     0.986,
+     0.9996
+    ],
+    "score_rate": 0.9975
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 200,
+     "losses": 0,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 1.0,
+     "win_rate_ci95": [
+      0.9812,
+      1.0
+     ],
+     "score_rate": 1.0
+    },
+    "red": {
+     "wins": 199,
+     "losses": 1,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.995,
+     "win_rate_ci95": [
+      0.9722,
+      0.9991
+     ],
+     "score_rate": 0.995
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 3648.125,
+   "mean_crowns": {
+    "agent": 1.1275,
+    "opponent": 0.0175
+   }
+  },
+  "hog_cycle__vs__push": {
+   "agent_pilot": "hog_cycle",
+   "opponent_pilot": "push",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 400,
+    "losses": 0,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 1.0,
+    "win_rate_ci95": [
+     0.9905,
+     1.0
+    ],
+    "score_rate": 1.0
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 200,
+     "losses": 0,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 1.0,
+     "win_rate_ci95": [
+      0.9812,
+      1.0
+     ],
+     "score_rate": 1.0
+    },
+    "red": {
+     "wins": 200,
+     "losses": 0,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 1.0,
+     "win_rate_ci95": [
+      0.9812,
+      1.0
+     ],
+     "score_rate": 1.0
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 3554.625,
+   "mean_crowns": {
+    "agent": 1.53,
+    "opponent": 0.01
+   }
+  },
+  "hog_cycle__vs__patient": {
+   "agent_pilot": "hog_cycle",
+   "opponent_pilot": "patient",
+   "agent_deck": "hog_26",
+   "opponent_deck": "starter_giant",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 399,
+    "losses": 1,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.9975,
+    "win_rate_ci95": [
+     0.986,
+     0.9996
+    ],
+    "score_rate": 0.9975
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 199,
+     "losses": 1,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.995,
+     "win_rate_ci95": [
+      0.9722,
+      0.9991
+     ],
+     "score_rate": 0.995
+    },
+    "red": {
+     "wins": 200,
+     "losses": 0,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 1.0,
+     "win_rate_ci95": [
+      0.9812,
+      1.0
+     ],
+     "score_rate": 1.0
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 3248.735,
+   "mean_crowns": {
+    "agent": 2.1775,
+    "opponent": 0.0175
+   }
+  }
+ }
+}

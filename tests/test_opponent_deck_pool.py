@@ -38,7 +38,9 @@ def test_deck_c_only_new_card_is_tesla_and_pilot_pinned() -> None:
 def test_admission_states() -> None:
     cfg = load_deck_configs()
     assert cfg["hog_26"]["admission"]["gate"] == "G0"
-    assert cfg["starter_giant"]["admission"]["status"] == "pending_g1"
+    assert cfg["hog_26"]["admission"]["status"] == "validated"
+    assert cfg["starter_giant"]["admission"]["status"] == "admitted"
+    assert cfg["starter_giant"]["admission"]["label"] == "weak-pilot exploratory"
 
 
 def test_giant_pilots_are_weak_builtin_scripted() -> None:

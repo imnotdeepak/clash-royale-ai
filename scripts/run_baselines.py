@@ -14,6 +14,10 @@ on the same seed, A-vs-B also gives B-vs-A. Outputs (in --out):
 
 Validation seeds are used for baselines; the test split is never touched by this script unless
 asked for explicitly with --split test.
+
+Cross-deck mode (``--opponent-deck starter_giant``): Hog 2.6 reference pilots (``--agent-pilots``)
+play every pilot eligible for the opponent deck (from configs/decks), both seats. Writes to
+``--out`` (default runs/p1_crossdeck_<deck>) with a per-pairing table instead of ratings.
 """
 
 from __future__ import annotations
@@ -31,17 +35,83 @@ DEFAULT_PILOTS = ("noop", "random_legal", "first_affordable", "defend", "push", 
 G2_BENCHMARKS = ("hog_mirror_random_legal", "hog_mirror_noop", "hog_mirror_scripted")
 
 
-def _task(a: str, b: str, seed: int, replay_dir: str | None) -> list[dict]:
+def _task(a: str, b: str, seed: int, replay_dir: str | None, opp_deck: str = "hog_26") -> list[dict]:
     from royale_ai.benchmarks.runner import play_game
 
     rows = []
     for seat in ("blue", "red"):
         rp = None
         if replay_dir:
-            rp = Path(replay_dir) / f"hog26_{a}_vs_{b}_seed{seed}_{seat}.msgpack"
-        r = play_game(seed, seat, a, b, replay_path=rp)
-        rows.append({"agent_pilot": a, "opponent_pilot": b, **asdict(r)})
+            rp = Path(replay_dir) / f"hog26_{a}_vs_{opp_deck}_{b}_seed{seed}_{seat}.msgpack"
+        r = play_game(seed, seat, a, b, opponent_deck=opp_deck, replay_path=rp)
+        rows.append({"agent_pilot": a, "opponent_pilot": b, "opponent_deck": opp_deck, **asdict(r)})
     return rows
+
+
+def _run(jobs: list[tuple], workers: int) -> list[dict]:
+    t0 = time.time()
+    rows: list[dict] = []
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        futs = [ex.submit(_task, *j) for j in jobs]
+        for k, f in enumerate(as_completed(futs), 1):
+            rows.extend(f.result())
+            if k % 500 == 0 or k == len(futs):
+                print(f"  {k}/{len(futs)} seed-pairs done, {time.time() - t0:.0f}s", flush=True)
+    rows.sort(key=lambda r: (r["agent_pilot"], r["opponent_pilot"], r["seed"], r["agent_seat"]))
+    return rows
+
+
+def crossdeck(a, manifest, seeds) -> int:
+    """Hog 2.6 reference pilots vs every eligible pilot of an admitted opponent deck."""
+    from royale_ai.benchmarks import registry
+    from royale_ai.benchmarks.runner import EvalResult, GameRow
+    from royale_ai.opponents.registry import get_pilot
+    from royale_ai.telemetry.manifest import source_commit
+
+    decks = registry.load_deck_configs(registry.CONFIGS)
+    cfg = decks[a.opponent_deck]
+    if cfg["admission"]["status"] not in registry.ADMITTED:
+        raise SystemExit(f"{a.opponent_deck} is not admitted ({cfg['admission']['status']})")
+    opps = list(cfg.get("eligible_pilots") or [cfg["pinned_pilot"]])
+    for p in opps:
+        if get_pilot(p).hog_only:
+            raise SystemExit(f"{p} is a Hog pilot and may not pilot {a.opponent_deck} (§5.7)")
+    out = Path(a.out or ROOT / "runs" / f"p1_crossdeck_{a.opponent_deck}")
+    rdir = out / "replays"
+    rdir.mkdir(parents=True, exist_ok=True)
+    jobs = [(x, y, s, str(rdir) if i < a.replay_seeds else None, a.opponent_deck)
+            for x in a.agent_pilots for y in opps for i, s in enumerate(seeds)]
+    print(f"{len(a.agent_pilots)} x {len(opps)} pairings x {len(seeds)} seeds x 2 seats = {2 * len(jobs)} games")
+    t0 = time.time()
+    rows = _run(jobs, a.workers)
+    with (out / "rows.jsonl").open("w", encoding="utf-8") as fh:
+        for r in rows:
+            fh.write(json.dumps(r) + "\n")
+    table = {}
+    for x in a.agent_pilots:
+        for y in opps:
+            res = EvalResult(x, y, "hog_26", a.opponent_deck)
+            res.rows = [GameRow(**{k: r[k] for k in GameRow.__dataclass_fields__}) for r in rows
+                        if r["agent_pilot"] == x and r["opponent_pilot"] == y]
+            table[f"{x}__vs__{y}"] = res.summary()
+    illegal = sum(r["illegal_overrides"] for r in rows)
+    undecided = sum(r["outcome"] == "not_applicable" for r in rows)
+    summary = {
+        "run": f"p1_crossdeck_{a.opponent_deck}", "source_commit": source_commit(),
+        "seed_manifest": manifest["manifest_id"], "seed_manifest_sha256": manifest["sha256"],
+        "split": a.split, "seeds": len(seeds), "games_per_pairing": 2 * len(seeds), "games_total": len(rows),
+        "agent_deck": "hog_26", "opponent_deck": a.opponent_deck, "opponent_deck_label": cfg["admission"].get("label"),
+        "wall_seconds": round(time.time() - t0, 1), "illegal_overrides_total": illegal, "undecided_games": undecided,
+        "pairings": table,
+    }
+    (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    print(f"\ndone; illegal_overrides={illegal} undecided={undecided}")
+    print(f"Hog 2.6 pilot (rows) score rate vs {a.opponent_deck} pilot (cols):")
+    print(" " * 14 + "".join(f"{y[:12]:>13}" for y in opps))
+    for x in a.agent_pilots:
+        print(f"{x:14s}" + "".join(f"{table[f'{x}__vs__{y}']['overall']['score_rate']:13.3f}" for y in opps))
+    print("wrote", out / "summary.json")
+    return 0 if illegal == 0 else 1
 
 
 def main() -> int:
@@ -51,7 +121,10 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=10)
     ap.add_argument("--replay-seeds", type=int, default=1)
     ap.add_argument("--pilots", nargs="+", default=list(DEFAULT_PILOTS))
-    ap.add_argument("--out", default=str(ROOT / "runs" / "p1_baselines"))
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--opponent-deck", default="hog_26")
+    ap.add_argument("--agent-pilots", nargs="+", default=["noop", "random_legal", "hog_cycle"],
+                    help="cross-deck mode only: Hog 2.6 reference pilots")
     a = ap.parse_args()
 
     from royalegym import RustEngine
@@ -65,9 +138,11 @@ def main() -> int:
 
     manifest = seed_manifests.load(ROOT / "configs" / "seeds" / "hog_mirror_v1.yaml")
     seeds = list(manifest[a.split])[: a.limit]
+    if a.opponent_deck != "hog_26":
+        return crossdeck(a, manifest, seeds)
     tiers = {p: get_pilot(p).tier for p in a.pilots}
     benchmarks = registry.load_benchmarks(registry.CONFIGS)
-    out = Path(a.out)
+    out = Path(a.out or ROOT / "runs" / "p1_baselines")
     rdir = out / "replays"
     rdir.mkdir(parents=True, exist_ok=True)
 
@@ -77,14 +152,7 @@ def main() -> int:
     print(f"{len(pairs)} pairings x {len(seeds)} seeds x 2 seats = {2 * len(jobs)} games, {a.workers} workers")
 
     t0 = time.time()
-    rows: list[dict] = []
-    with ProcessPoolExecutor(max_workers=a.workers) as ex:
-        futs = [ex.submit(_task, *j) for j in jobs]
-        for k, f in enumerate(as_completed(futs), 1):
-            rows.extend(f.result())
-            if k % 500 == 0 or k == len(futs):
-                print(f"  {k}/{len(futs)} seed-pairs done, {time.time() - t0:.0f}s", flush=True)
-    rows.sort(key=lambda r: (r["agent_pilot"], r["opponent_pilot"], r["seed"], r["agent_seat"]))
+    rows = _run(jobs, a.workers)
     with (out / "rows.jsonl").open("w", encoding="utf-8") as fh:
         for r in rows:
             fh.write(json.dumps(r) + "\n")
@@ -157,7 +225,7 @@ def main() -> int:
     # provenance for each saved replay
     seed_hash = {manifest["manifest_id"]: manifest["sha256"]}
     for r in rows:
-        stem = f"hog26_{r['agent_pilot']}_vs_{r['opponent_pilot']}_seed{r['seed']}_{r['agent_seat']}"
+        stem = f"hog26_{r['agent_pilot']}_vs_hog_26_{r['opponent_pilot']}_seed{r['seed']}_{r['agent_seat']}"
         if (rdir / f"{stem}.msgpack").exists():
             m = build_manifest(
                 experiment_id=f"p1_baselines_{stem}", engine=eng,

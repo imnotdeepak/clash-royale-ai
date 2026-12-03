@@ -83,8 +83,8 @@ def test_deck_c_pilot_is_pinned(decks) -> None:
 
 def test_cross_deck_benchmark_cannot_be_active_before_admission(decks) -> None:
     doc = _doc()
-    giant = next(b for b in doc["benchmarks"] if b["id"] == "hog_vs_giant_scripted")
-    giant["status"] = "active"
+    ctl = next(b for b in doc["benchmarks"] if b["id"] == "hog_vs_control_scripted")
+    ctl["status"] = "active"  # Deck C is still pending its Tesla audit
     with pytest.raises(registry.RegistryError, match="pending"):
         registry.validate_benchmarks(doc, decks)
 
@@ -115,3 +115,8 @@ def test_scenario_ids_match_plan() -> None:
     assert tuple(s["id"] for s in scen) == registry.SCENARIO_IDS
     giant = next(s for s in scen if s["id"] == "giant_support_separation")
     assert "starter_giant" in giant["requires"]
+
+
+def test_giant_benchmark_active_after_deck_b_admission(decks) -> None:
+    assert decks["starter_giant"]["admission"]["status"] == "admitted"
+    assert registry.load_benchmarks(CONFIGS)["hog_vs_giant_scripted"].status == "active"

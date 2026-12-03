@@ -8,5 +8,7 @@ roles: [opponent]
 new_cards_to_audit: [Knight, Archer, Giant, Minions, Zap]   # G1-owned
 eligible_pilots: [random_legal, first_affordable, defend, push, patient]   # weak Giant pilots (§5.7)
 admission:
-  status: pending_g1
+  status: admitted       # 2026-12-02: all five new cards + matchup-critical interactions pass
   gate: G1
+  evidence: tests/test_starter_giant_fidelity.py (g01-g12); deterministic matches in tests/test_opponent_deck_pool.py
+  label: weak-pilot exploratory   # results vs this deck are not evidence of strong cross-archetype play (G2)
