@@ -228,3 +228,29 @@ def test_shuffle_mode_none_is_respected() -> None:
     e = RustEngine()
     e.reset(0, rg.MatchSetup(decks=[_ids(HOG_26), _ids(STARTER_GIANT)], shuffle=int(ShuffleMode.NONE)))
     assert e.state().players[0].hand == _ids(HOG_26)[:4]
+
+
+def test_learner_obs_builder_matches_the_adapter() -> None:
+    """RoyaleLearn runs get KB-001 symmetrization from SymmetricSpatialObsBuilder (D-005): its
+    observations equal SymmetricObservations applied to the stock builder, step for step,
+    while both seats play the same legal actions."""
+    from royale_ai.observations.learn_builder import SymmetricSpatialObsBuilder
+
+    stock = rg.make_env(deck=list(HOG_26), engine="rust")
+    ours = rg.make_env(deck=list(HOG_26), engine="rust", obs_builder=SymmetricSpatialObsBuilder())
+    adapter = SymmetricObservations(stock)
+    o1, _ = stock.reset(seed=11)
+    o2, _ = ours.reset(seed=11)
+    rng = np.random.default_rng(0)
+    for step in range(300):
+        acts = {}
+        for seat in ("blue", "red"):
+            want = adapter.seat_obs(o1, seat)
+            for k in ("spatial", "vector", "action_mask"):
+                np.testing.assert_array_equal(o2[seat][k], want[k], err_msg=f"step {step} {seat} {k}")
+            legal = np.flatnonzero(want["action_mask"])
+            acts[seat] = int(rng.choice(legal)) if rng.random() < 0.3 else 0
+        o1, _, t1, tr1, _ = stock.step(acts)
+        o2, _, t2, tr2, _ = ours.step(acts)
+        if t1["blue"] or tr1["blue"]:
+            break
