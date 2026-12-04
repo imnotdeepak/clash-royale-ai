@@ -20,6 +20,7 @@ from royalegym import ReplayRecorder, RustEngine, make_env, save_trace, verify_t
 from royale_ai.adapters.episode import outcome_for, resolve_end
 from royale_ai.adapters.seats import other_seat, team_of
 from royale_ai.benchmarks import seeds as seed_manifests
+from royale_ai.benchmarks.registry import split_version
 from royale_ai.decks import HOG_26
 from royale_ai.opponents.registry import get_pilot
 from royale_ai.telemetry.manifest import build_manifest, write_manifest
@@ -106,7 +107,7 @@ def main() -> int:
         pilot_strength_tier=pilots[opp_seat].tier,
         seat=agent_seat,
         seed=a.seed,
-        deck_split_version="deck_splits_v0_draft",
+        deck_split_version=split_version(),
         seed_manifest_hashes={
             "hog_mirror_v1": seed_manifests.load(ROOT / "configs" / "seeds" / "hog_mirror_v1.yaml")["sha256"]
         },

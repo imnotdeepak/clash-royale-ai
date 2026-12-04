@@ -50,7 +50,7 @@ benchmarks:
     metric: win_rate_draws_separate
   - id: hog_vs_control_scripted
     phase: P1
-    status: pending_admission
+    status: active
     requires_admission: hog_control
     agent_deck: hog_26
     opponent_deck: hog_control

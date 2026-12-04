@@ -1,0 +1,201 @@
+{
+ "run": "p1_crossdeck_hog_control",
+ "source_commit": "4324b5fddb1c8196e5dd6e3f65d1133058f915bc-dirty",
+ "seed_manifest": "hog_mirror_v1",
+ "seed_manifest_sha256": "47aeede5e042ea23337b8ad68d58554f5a7ad6511fbef86c07d43d04b7fd3d6b",
+ "split": "validation",
+ "seeds": 200,
+ "games_per_pairing": 400,
+ "games_total": 1200,
+ "agent_deck": "hog_26",
+ "opponent_deck": "hog_control",
+ "opponent_deck_label": "weak-pilot exploratory",
+ "wall_seconds": 96.6,
+ "illegal_overrides_total": 0,
+ "undecided_games": 0,
+ "pairings": {
+  "noop__vs__first_affordable": {
+   "agent_pilot": "noop",
+   "opponent_pilot": "first_affordable",
+   "agent_deck": "hog_26",
+   "opponent_deck": "hog_control",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 0,
+    "losses": 400,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.0,
+    "win_rate_ci95": [
+     0.0,
+     0.0095
+    ],
+    "score_rate": 0.0
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    },
+    "red": {
+     "wins": 0,
+     "losses": 200,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.0,
+     "win_rate_ci95": [
+      0.0,
+      0.0188
+     ],
+     "score_rate": 0.0
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 2295.795,
+   "mean_crowns": {
+    "agent": 0.0,
+    "opponent": 2.97
+   },
+   "agent_cards": {}
+  },
+  "random_legal__vs__first_affordable": {
+   "agent_pilot": "random_legal",
+   "opponent_pilot": "first_affordable",
+   "agent_deck": "hog_26",
+   "opponent_deck": "hog_control",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 69,
+    "losses": 331,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 0.1725,
+    "win_rate_ci95": [
+     0.1386,
+     0.2126
+    ],
+    "score_rate": 0.1725
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 35,
+     "losses": 165,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.175,
+     "win_rate_ci95": [
+      0.1286,
+      0.2336
+     ],
+     "score_rate": 0.175
+    },
+    "red": {
+     "wins": 34,
+     "losses": 166,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 0.17,
+     "win_rate_ci95": [
+      0.1243,
+      0.2282
+     ],
+     "score_rate": 0.17
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 3517.9175,
+   "mean_crowns": {
+    "agent": 0.875,
+    "opponent": 2.38
+   },
+   "agent_cards": {
+    "Cannon": 1380,
+    "Fireball": 1508,
+    "HogRider": 1070,
+    "IceGolemite": 1667,
+    "IceSpirits": 1808,
+    "Log": 1659,
+    "Musketeer": 1060,
+    "Skeletons": 1799
+   }
+  },
+  "hog_cycle__vs__first_affordable": {
+   "agent_pilot": "hog_cycle",
+   "opponent_pilot": "first_affordable",
+   "agent_deck": "hog_26",
+   "opponent_deck": "hog_control",
+   "opponent_tier": "simple_scripted",
+   "overall": {
+    "wins": 400,
+    "losses": 0,
+    "draws": 0,
+    "undecided": 0,
+    "games": 400,
+    "win_rate_decided": 1.0,
+    "win_rate_ci95": [
+     0.9905,
+     1.0
+    ],
+    "score_rate": 1.0
+   },
+   "by_seat": {
+    "blue": {
+     "wins": 200,
+     "losses": 0,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 1.0,
+     "win_rate_ci95": [
+      0.9812,
+      1.0
+     ],
+     "score_rate": 1.0
+    },
+    "red": {
+     "wins": 200,
+     "losses": 0,
+     "draws": 0,
+     "undecided": 0,
+     "games": 200,
+     "win_rate_decided": 1.0,
+     "win_rate_ci95": [
+      0.9812,
+      1.0
+     ],
+     "score_rate": 1.0
+    }
+   },
+   "illegal_overrides": 0,
+   "mean_ticks": 3355.035,
+   "mean_crowns": {
+    "agent": 2.205,
+    "opponent": 0.0425
+   },
+   "agent_cards": {
+    "Cannon": 644,
+    "Fireball": 310,
+    "HogRider": 2256,
+    "IceGolemite": 1675,
+    "IceSpirits": 2285,
+    "Log": 1248,
+    "Musketeer": 2053,
+    "Skeletons": 2452
+   }
+  }
+ }
+}

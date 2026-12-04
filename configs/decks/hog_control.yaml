@@ -8,5 +8,7 @@ roles: [opponent]
 new_cards_to_audit: [Tesla]
 pinned_pilot: first_affordable   # never substitute; disable benchmark if it cannot pilot the deck
 admission:
-  status: pending_tesla_audit
-  gate: G1_or_later
+  status: admitted       # 2026-12-03: Tesla audit passes; first_affordable pilots all 8 cards
+  gate: G1
+  evidence: tests/test_hog_control_fidelity.py (t01-t07); pilot viability in reports/p1_crossdeck_hog_control_v1.json
+  label: weak-pilot exploratory   # pinned simple pilot; not evidence of strong control play

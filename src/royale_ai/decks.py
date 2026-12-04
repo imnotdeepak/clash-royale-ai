@@ -37,6 +37,21 @@ DECKS: dict[str, tuple[str, ...]] = {
     "hog_control": HOG_CONTROL,
 }
 
+#: Held-out exact combinations (§10.3, Level B): every card appears in a training deck, the
+#: exact eight never does. Frozen in configs/deck_splits.yaml (deck_splits_v1) before any
+#: training; never edited after G1, never used by curricula or training opponents.
+HELDOUT_DECKS: dict[str, tuple[str, ...]] = {
+    # validation
+    "giant_tesla": ("Giant", "Musketeer", "Tesla", "Knight", "Zap", "Fireball", "Skeletons", "IceSpirits"),
+    "hog_archers": ("HogRider", "Archer", "Cannon", "Knight", "Zap", "Log", "IceGolemite", "Minions"),
+    # test
+    "giant_log": ("Giant", "Archer", "Minions", "IceGolemite", "Log", "Fireball", "Tesla", "Skeletons"),
+    "hog_minions": ("HogRider", "Minions", "Tesla", "Archer", "Zap", "Fireball", "IceSpirits", "Knight"),
+}
+
+#: Every deck the code can name: admitted decks plus held-out evaluation combinations.
+ALL_DECKS: dict[str, tuple[str, ...]] = {**DECKS, **HELDOUT_DECKS}
+
 
 def validate_deck(cards: Sequence[str]) -> None:
     if len(cards) != DECK_SIZE:

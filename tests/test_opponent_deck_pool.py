@@ -32,7 +32,8 @@ def test_deck_c_only_new_card_is_tesla_and_pilot_pinned() -> None:
     cfg = load_deck_configs()
     assert set(HOG_CONTROL) - set(HOG_26) - set(STARTER_GIANT) == {"Tesla"}
     assert cfg["hog_control"]["pinned_pilot"] == "first_affordable"
-    assert cfg["hog_control"]["admission"]["status"].startswith("pending")
+    assert cfg["hog_control"]["admission"]["status"] == "admitted"
+    assert cfg["hog_control"]["admission"]["label"] == "weak-pilot exploratory"
 
 
 def test_admission_states() -> None:

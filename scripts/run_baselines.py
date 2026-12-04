@@ -232,7 +232,7 @@ def main() -> int:
                 config={"script": "scripts/run_baselines.py", "agent_pilot": r["agent_pilot"]},
                 agent_deck="hog_26", opponent_deck="hog_26", opponent_pilot=r["opponent_pilot"],
                 pilot_strength_tier=tiers[r["opponent_pilot"]], seat=r["agent_seat"], seed=r["seed"],
-                deck_split_version="deck_splits_v0_draft", seed_manifest_hashes=seed_hash,
+                deck_split_version=registry.split_version(), seed_manifest_hashes=seed_hash,
                 evaluation_suite_version="benchmarks_v1", terminated=r["outcome"] != "not_applicable",
                 truncated=r["outcome"] == "not_applicable", outcome=r["outcome"],
                 extra={"replay": f"{stem}.msgpack", "replay_verified": True, "ticks": r["ticks"]},

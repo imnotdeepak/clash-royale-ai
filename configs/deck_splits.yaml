@@ -1,15 +1,30 @@
-# Deck-split manifest (MASTER_PLAN §10.3). Schema defined in P0; memberships FROZEN at G1.
+# Deck-split manifest (MASTER_PLAN §10.3). FROZEN at G1 (2026-12-03), before any training.
 # Decks are referenced by registry key AND canonical id (sorted-card hash), checked on load.
-# After G1, `frozen: true` and any change needs a new split_version, never an edit.
-split_version: deck_splits_v0_draft
+# Do not edit: any change (including card-pool expansion) is a NEW split_version.
+#
+# train:      the three admitted decks (agent, mirror and scripted-opponent decks). Every card
+#             of the 14-card pool appears here, so held-out decks test Level B (unseen exact
+#             combinations of familiar cards), not Level C (new cards).
+# validation: held-out combinations for checkpoint/hyperparameter comparison.
+# test:       locked held-out combinations for final zero-shot evaluation (P4). Never tuned on.
+# Validation/test decks are excluded from every curriculum generator and training opponent
+# (registry.allowed_in_training). Chosen before any training outcome existed.
+split_version: deck_splits_v1
 card_pool_version: hog26_starter_giant_tesla_v1
-frozen: false
+card_pool: [Archer, Cannon, Fireball, Giant, HogRider, IceGolemite, IceSpirits, Knight, Log,
+            Minions, Musketeer, Skeletons, Tesla, Zap]
+frozen: true
+frozen_on: 2026-12-03
 seed_manifest: hog_mirror_v1
 pools:
   train:
     - {key: hog_26, canonical_id: deck_a7d642146a14}
-  validation: []
-  test: []
-pending_admission:
-  - {key: starter_giant, canonical_id: deck_08d9bec2a1c7, gate: G1}
-  - {key: hog_control, canonical_id: deck_870d32160054, gate: G1_or_later}
+    - {key: starter_giant, canonical_id: deck_08d9bec2a1c7}
+    - {key: hog_control, canonical_id: deck_870d32160054}
+  validation:
+    - {key: giant_tesla, canonical_id: deck_9fe49726b3c1, level: B}
+    - {key: hog_archers, canonical_id: deck_f93d17a3fde4, level: B}
+  test:
+    - {key: giant_log, canonical_id: deck_62544db8b254, level: B}
+    - {key: hog_minions, canonical_id: deck_7fbfdfef3e2b, level: B}
+pending_admission: []

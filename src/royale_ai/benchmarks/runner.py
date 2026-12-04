@@ -21,8 +21,10 @@ from royalegym import ReplayRecorder, RustEngine, make_env, save_trace, verify_t
 
 from royale_ai.adapters.episode import outcome_for, resolve_end
 from royale_ai.adapters.seats import SEATS, other_seat, team_of
-from royale_ai.decks import DECKS
+from royale_ai.decks import ALL_DECKS as DECKS
 from royale_ai.opponents.registry import get_pilot
+
+TILES_PER_SLOT = 576  # TileActionParser: action = 1 + slot * 576 + ty * 18 + tx
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -45,6 +47,7 @@ class GameRow:
     illegal_overrides: int
     agent_crowns: int = 0
     opponent_crowns: int = 0
+    agent_cards: dict[str, int] = field(default_factory=dict)  # deploys per card name
 
 
 @dataclass
@@ -112,7 +115,16 @@ class EvalResult:
                 "agent": float(np.mean([r.agent_crowns for r in self.rows])) if self.rows else 0.0,
                 "opponent": float(np.mean([r.opponent_crowns for r in self.rows])) if self.rows else 0.0,
             },
+            "agent_cards": _card_totals(self.rows),
         }
+
+
+def _card_totals(rows: Sequence[GameRow]) -> dict[str, int]:
+    out: dict[str, int] = {}
+    for r in rows:
+        for k, v in r.agent_cards.items():
+            out[k] = out.get(k, 0) + v
+    return dict(sorted(out.items()))
 
 
 def _build(pilot_id: str, env, seat: str):
@@ -138,7 +150,9 @@ def play_game(
     obs, _ = env.reset(seed=seed)
     bots = {agent_seat: _build(agent_pilot, env, agent_seat), opp_seat: _build(opponent_pilot, env, opp_seat)}
     rng = np.random.default_rng(seed)
+    names = {c.card_id: c.name for c in env.engine.cards()}
     illegal = plays = 0
+    cards: dict[str, int] = {}
     while True:
         acts = {}
         for s in SEATS:
@@ -150,6 +164,9 @@ def play_game(
                     illegal += 1
             if s == agent_seat and a != 0:
                 plays += 1
+                hand = env.engine.state().players[team_of(s)].hand
+                name = names[hand[(a - 1) // TILES_PER_SLOT]]
+                cards[name] = cards.get(name, 0) + 1
             acts[s] = a
         if on_step is not None:
             on_step(obs, acts)
@@ -166,7 +183,7 @@ def play_game(
     players = env.engine.state().players
     crowns = {s: int(players[team_of(s)].crowns) for s in SEATS}
     return GameRow(seed, agent_seat, outcome, int(info["blue"]["tick"]), plays, illegal,
-                   crowns[agent_seat], crowns[opp_seat])
+                   crowns[agent_seat], crowns[opp_seat], cards)
 
 
 def evaluate(

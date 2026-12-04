@@ -8,6 +8,7 @@ from royalegym import RustEngine, load_trace, verify_trace
 
 from royale_ai.benchmarks.ratings import bradley_terry, elo_scale, tier_violations
 from royale_ai.benchmarks.runner import evaluate, play_game
+from royale_ai.decks import DECKS
 
 
 def _scores(table: dict[tuple[str, str], float], games: int = 100) -> dict:
@@ -88,3 +89,23 @@ def test_crossdeck_giant_report_is_complete_and_clean() -> None:
     assert {k.split("__vs__")[1] for k in rep["pairings"]} == set(eligible)
     assert all(v["overall"]["games"] == 400 for v in rep["pairings"].values())
     assert "hog_cycle" not in {k.split("__vs__")[1] for k in rep["pairings"]}  # §5.7
+
+
+def test_crossdeck_control_report_uses_only_the_pinned_pilot() -> None:
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    rep = json.loads((root / "reports" / "p1_crossdeck_hog_control_v1.json").read_text(encoding="utf-8"))
+    assert rep["opponent_deck"] == "hog_control" and rep["opponent_deck_label"] == "weak-pilot exploratory"
+    assert rep["illegal_overrides_total"] == 0 and rep["undecided_games"] == 0
+    assert {k.split("__vs__")[1] for k in rep["pairings"]} == {"first_affordable"}  # §5.4 pinned
+    assert all(v["overall"]["games"] == 400 for v in rep["pairings"].values())
+
+
+def test_runner_counts_agent_card_deploys() -> None:
+    from royale_ai.benchmarks.runner import play_game
+
+    row = play_game(0, "red", "first_affordable", "noop", agent_deck="hog_control")
+    assert sum(row.agent_cards.values()) == row.agent_plays > 0
+    assert set(row.agent_cards) <= set(DECKS["hog_control"])

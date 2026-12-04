@@ -9,7 +9,7 @@ from typing import Any
 
 import yaml
 
-from royale_ai.decks import DECKS, canonical_deck_id
+from royale_ai.decks import ALL_DECKS, DECKS, canonical_deck_id
 from royale_ai.opponents.registry import get_pilot
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -129,9 +129,9 @@ def validate_splits(doc: dict[str, Any]) -> dict[str, set[str]]:
         ids: set[str] = set()
         for entry in doc["pools"][pool]:
             key, cid = entry["key"], entry["canonical_id"]
-            if key not in DECKS:
+            if key not in ALL_DECKS:
                 raise RegistryError(f"{pool}: unknown deck {key}")
-            if canonical_deck_id(DECKS[key]) != cid:
+            if canonical_deck_id(ALL_DECKS[key]) != cid:
                 raise RegistryError(f"{pool}: {key} canonical id {cid} does not match its cards")
             if cid in ids:
                 raise RegistryError(f"{pool}: {key} listed twice")
@@ -147,7 +147,20 @@ def validate_splits(doc: dict[str, Any]) -> dict[str, set[str]]:
         raise RegistryError(f"pending decks already placed in a pool: {sorted(pending & placed)}")
     if doc.get("frozen") and doc["split_version"].endswith("_draft"):
         raise RegistryError("a frozen split needs a final (non-draft) split_version")
+    # Level B (§2): a held-out deck may only use cards some training deck contains.
+    train_cards = {c for e in doc["pools"]["train"] for c in ALL_DECKS[e["key"]]}
+    for pool in ("validation", "test"):
+        for e in doc["pools"][pool]:
+            unseen = set(ALL_DECKS[e["key"]]) - train_cards
+            if unseen and e.get("level", "B") == "B":
+                raise RegistryError(f"{pool}: {e['key']} uses cards absent from training {sorted(unseen)}")
     return pools
+
+
+def split_version(root: Path = CONFIGS) -> str:
+    doc = _yaml(root / "deck_splits.yaml")
+    validate_splits(doc)
+    return doc["split_version"]
 
 
 def load_splits(root: Path = CONFIGS) -> dict[str, set[str]]:
