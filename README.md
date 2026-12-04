@@ -6,7 +6,7 @@ This project never interacts with the live game.
 
 ## Status
 
-**Phase P1: baselines.** P0 (simulator and environment verification) is complete. A scripted Hog 2.6 pilot (`hog_cycle`) and a paired, seat-swapped evaluation runner are in place. The test suite covers installation, the action/mask contract, fair observations, seat mapping and symmetry, replay determinism, match-end rules, reward-shaping math, deck splits, the benchmark registry, the trainer audit, 22 Hog 2.6 card-fidelity fixtures, the `hog_cycle` pilot and the baseline tooling. No neural-network training has started yet.
+**Phase P2: Hog 2.6 RL (starting).** P0 (simulator and environment verification) and P1 (baselines) are complete. Three decks are audited and admitted as opponents (Hog 2.6, Starter Giant, a Tesla control deck); scripted pilots have measured strength ratings; train/validation/test deck splits are frozen (`deck_splits_v1`) with held-out combinations of familiar cards. Imitation learning was skipped: training goes straight to masked PPO. The test suite covers installation, the action/mask contract, fair observations, seat mapping and symmetry, replay determinism, match-end rules, reward-shaping math, deck splits, the benchmark registry, the trainer audit, card-fidelity fixtures for all three decks, the scripted pilots and the baseline tooling. No neural-network training has started yet.
 
 ## Docs
 
