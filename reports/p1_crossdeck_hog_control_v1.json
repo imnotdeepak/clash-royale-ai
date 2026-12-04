@@ -1,6 +1,6 @@
 {
  "run": "p1_crossdeck_hog_control",
- "source_commit": "4324b5fddb1c8196e5dd6e3f65d1133058f915bc-dirty",
+ "source_commit": "9b778ed91710c1f8145122dc3a0d6ee5cfae061e-dirty",
  "seed_manifest": "hog_mirror_v1",
  "seed_manifest_sha256": "47aeede5e042ea23337b8ad68d58554f5a7ad6511fbef86c07d43d04b7fd3d6b",
  "split": "validation",
@@ -10,7 +10,7 @@
  "agent_deck": "hog_26",
  "opponent_deck": "hog_control",
  "opponent_deck_label": "weak-pilot exploratory",
- "wall_seconds": 96.6,
+ "wall_seconds": 104.6,
  "illegal_overrides_total": 0,
  "undecided_games": 0,
  "pairings": {

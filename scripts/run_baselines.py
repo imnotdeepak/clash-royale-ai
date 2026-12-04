@@ -61,6 +61,37 @@ def _run(jobs: list[tuple], workers: int) -> list[dict]:
     return rows
 
 
+def _write_manifests(rows: list[dict], rdir: Path, manifest: dict, run: str) -> int:
+    """Provenance manifest next to every saved (already verified) replay."""
+    from royalegym import RustEngine
+
+    from royale_ai.benchmarks import registry
+    from royale_ai.opponents.registry import get_pilot
+    from royale_ai.telemetry.manifest import build_manifest, write_manifest
+
+    eng, n = RustEngine(), 0
+    seed_hash = {manifest["manifest_id"]: manifest["sha256"]}
+    version = registry.split_version()
+    for r in rows:
+        opp_deck = r.get("opponent_deck", "hog_26")
+        stem = f"hog26_{r['agent_pilot']}_vs_{opp_deck}_{r['opponent_pilot']}_seed{r['seed']}_{r['agent_seat']}"
+        if not (rdir / f"{stem}.msgpack").exists():
+            continue
+        m = build_manifest(
+            experiment_id=f"{run}_{stem}", engine=eng,
+            config={"script": "scripts/run_baselines.py", "agent_pilot": r["agent_pilot"]},
+            agent_deck="hog_26", opponent_deck=opp_deck, opponent_pilot=r["opponent_pilot"],
+            pilot_strength_tier=get_pilot(r["opponent_pilot"]).tier, seat=r["agent_seat"], seed=r["seed"],
+            deck_split_version=version, seed_manifest_hashes=seed_hash,
+            evaluation_suite_version="benchmarks_v1", terminated=r["outcome"] != "not_applicable",
+            truncated=r["outcome"] == "not_applicable", outcome=r["outcome"],
+            extra={"replay": f"{stem}.msgpack", "replay_verified": True, "ticks": r["ticks"]},
+        )
+        write_manifest(m, rdir / f"{stem}.manifest.yaml")
+        n += 1
+    return n
+
+
 def crossdeck(a, manifest, seeds) -> int:
     """Hog 2.6 reference pilots vs every eligible pilot of an admitted opponent deck."""
     from royale_ai.benchmarks import registry
@@ -105,7 +136,8 @@ def crossdeck(a, manifest, seeds) -> int:
         "pairings": table,
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
-    print(f"\ndone; illegal_overrides={illegal} undecided={undecided}")
+    n = _write_manifests(rows, rdir, manifest, f"p1_crossdeck_{a.opponent_deck}")
+    print(f"\ndone; illegal_overrides={illegal} undecided={undecided}; {n} replays with manifests")
     print(f"Hog 2.6 pilot (rows) score rate vs {a.opponent_deck} pilot (cols):")
     print(" " * 14 + "".join(f"{y[:12]:>13}" for y in opps))
     for x in a.agent_pilots:
@@ -127,14 +159,13 @@ def main() -> int:
                     help="cross-deck mode only: Hog 2.6 reference pilots")
     a = ap.parse_args()
 
-    from royalegym import RustEngine
 
     from royale_ai.benchmarks import registry
     from royale_ai.benchmarks import seeds as seed_manifests
     from royale_ai.benchmarks.ratings import bradley_terry, elo_scale, tier_violations
     from royale_ai.benchmarks.runner import EvalResult, GameRow
     from royale_ai.opponents.registry import get_pilot
-    from royale_ai.telemetry.manifest import build_manifest, source_commit, write_manifest
+    from royale_ai.telemetry.manifest import source_commit
 
     manifest = seed_manifests.load(ROOT / "configs" / "seeds" / "hog_mirror_v1.yaml")
     seeds = list(manifest[a.split])[: a.limit]
@@ -197,7 +228,6 @@ def main() -> int:
     matrix = {x: {y: round(scores[(x, y)][0] / scores[(x, y)][1], 4) if (x, y) in scores else None
                   for y in a.pilots} for x in a.pilots}
 
-    eng = RustEngine()
     summary = {
         "run": "p1_baselines",
         "source_commit": source_commit(),
@@ -222,22 +252,7 @@ def main() -> int:
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
 
-    # provenance for each saved replay
-    seed_hash = {manifest["manifest_id"]: manifest["sha256"]}
-    for r in rows:
-        stem = f"hog26_{r['agent_pilot']}_vs_hog_26_{r['opponent_pilot']}_seed{r['seed']}_{r['agent_seat']}"
-        if (rdir / f"{stem}.msgpack").exists():
-            m = build_manifest(
-                experiment_id=f"p1_baselines_{stem}", engine=eng,
-                config={"script": "scripts/run_baselines.py", "agent_pilot": r["agent_pilot"]},
-                agent_deck="hog_26", opponent_deck="hog_26", opponent_pilot=r["opponent_pilot"],
-                pilot_strength_tier=tiers[r["opponent_pilot"]], seat=r["agent_seat"], seed=r["seed"],
-                deck_split_version=registry.split_version(), seed_manifest_hashes=seed_hash,
-                evaluation_suite_version="benchmarks_v1", terminated=r["outcome"] != "not_applicable",
-                truncated=r["outcome"] == "not_applicable", outcome=r["outcome"],
-                extra={"replay": f"{stem}.msgpack", "replay_verified": True, "ticks": r["ticks"]},
-            )
-            write_manifest(m, rdir / f"{stem}.manifest.yaml")
+    _write_manifests(rows, rdir, manifest, "p1_baselines")
 
     print(f"\ndone in {time.time() - t0:.0f}s; illegal_overrides={illegal} undecided={undecided}")
     print("ratings (random_legal = 0):", summary["rating"]["elo_like"])

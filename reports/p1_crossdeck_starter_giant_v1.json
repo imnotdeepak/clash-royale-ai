@@ -1,6 +1,6 @@
 {
  "run": "p1_crossdeck_starter_giant",
- "source_commit": "ef126af43471b9e704116f83a2421f93f3978150-dirty",
+ "source_commit": "9b778ed91710c1f8145122dc3a0d6ee5cfae061e-dirty",
  "seed_manifest": "hog_mirror_v1",
  "seed_manifest_sha256": "47aeede5e042ea23337b8ad68d58554f5a7ad6511fbef86c07d43d04b7fd3d6b",
  "split": "validation",
@@ -10,7 +10,7 @@
  "agent_deck": "hog_26",
  "opponent_deck": "starter_giant",
  "opponent_deck_label": "weak-pilot exploratory",
- "wall_seconds": 543.4,
+ "wall_seconds": 485.1,
  "illegal_overrides_total": 0,
  "undecided_games": 0,
  "pairings": {
@@ -66,7 +66,8 @@
    "mean_crowns": {
     "agent": 0.0,
     "opponent": 2.8225
-   }
+   },
+   "agent_cards": {}
   },
   "noop__vs__first_affordable": {
    "agent_pilot": "noop",
@@ -120,7 +121,8 @@
    "mean_crowns": {
     "agent": 0.0,
     "opponent": 3.0
-   }
+   },
+   "agent_cards": {}
   },
   "noop__vs__defend": {
    "agent_pilot": "noop",
@@ -174,7 +176,8 @@
    "mean_crowns": {
     "agent": 0.0,
     "opponent": 2.765
-   }
+   },
+   "agent_cards": {}
   },
   "noop__vs__push": {
    "agent_pilot": "noop",
@@ -228,7 +231,8 @@
    "mean_crowns": {
     "agent": 0.0,
     "opponent": 3.0
-   }
+   },
+   "agent_cards": {}
   },
   "noop__vs__patient": {
    "agent_pilot": "noop",
@@ -282,7 +286,8 @@
    "mean_crowns": {
     "agent": 0.0,
     "opponent": 2.925
-   }
+   },
+   "agent_cards": {}
   },
   "random_legal__vs__random_legal": {
    "agent_pilot": "random_legal",
@@ -336,6 +341,16 @@
    "mean_crowns": {
     "agent": 0.54,
     "opponent": 1.8625
+   },
+   "agent_cards": {
+    "Cannon": 1442,
+    "Fireball": 1591,
+    "HogRider": 1112,
+    "IceGolemite": 1704,
+    "IceSpirits": 1850,
+    "Log": 1713,
+    "Musketeer": 1087,
+    "Skeletons": 1867
    }
   },
   "random_legal__vs__first_affordable": {
@@ -390,6 +405,16 @@
    "mean_crowns": {
     "agent": 0.6775,
     "opponent": 2.61
+   },
+   "agent_cards": {
+    "Cannon": 1449,
+    "Fireball": 1594,
+    "HogRider": 1114,
+    "IceGolemite": 1714,
+    "IceSpirits": 1869,
+    "Log": 1700,
+    "Musketeer": 1106,
+    "Skeletons": 1853
    }
   },
   "random_legal__vs__defend": {
@@ -444,6 +469,16 @@
    "mean_crowns": {
     "agent": 0.0375,
     "opponent": 1.255
+   },
+   "agent_cards": {
+    "Cannon": 1419,
+    "Fireball": 1569,
+    "HogRider": 1088,
+    "IceGolemite": 1687,
+    "IceSpirits": 1840,
+    "Log": 1678,
+    "Musketeer": 1076,
+    "Skeletons": 1824
    }
   },
   "random_legal__vs__push": {
@@ -498,6 +533,16 @@
    "mean_crowns": {
     "agent": 0.4925,
     "opponent": 2.925
+   },
+   "agent_cards": {
+    "Cannon": 1011,
+    "Fireball": 1058,
+    "HogRider": 724,
+    "IceGolemite": 1229,
+    "IceSpirits": 1357,
+    "Log": 1231,
+    "Musketeer": 699,
+    "Skeletons": 1349
    }
   },
   "random_legal__vs__patient": {
@@ -552,6 +597,16 @@
    "mean_crowns": {
     "agent": 0.6625,
     "opponent": 2.6825
+   },
+   "agent_cards": {
+    "Cannon": 1126,
+    "Fireball": 1189,
+    "HogRider": 834,
+    "IceGolemite": 1370,
+    "IceSpirits": 1490,
+    "Log": 1345,
+    "Musketeer": 802,
+    "Skeletons": 1483
    }
   },
   "hog_cycle__vs__random_legal": {
@@ -606,6 +661,16 @@
    "mean_crowns": {
     "agent": 2.425,
     "opponent": 0.0225
+   },
+   "agent_cards": {
+    "Cannon": 627,
+    "Fireball": 536,
+    "HogRider": 2149,
+    "IceGolemite": 1601,
+    "IceSpirits": 2106,
+    "Log": 495,
+    "Musketeer": 1884,
+    "Skeletons": 2120
    }
   },
   "hog_cycle__vs__first_affordable": {
@@ -660,6 +725,16 @@
    "mean_crowns": {
     "agent": 2.4425,
     "opponent": 0.015
+   },
+   "agent_cards": {
+    "Cannon": 64,
+    "Fireball": 906,
+    "HogRider": 2298,
+    "IceGolemite": 1754,
+    "IceSpirits": 2228,
+    "Log": 621,
+    "Musketeer": 1980,
+    "Skeletons": 2285
    }
   },
   "hog_cycle__vs__defend": {
@@ -714,6 +789,16 @@
    "mean_crowns": {
     "agent": 1.1275,
     "opponent": 0.0175
+   },
+   "agent_cards": {
+    "Cannon": 61,
+    "Fireball": 477,
+    "HogRider": 2788,
+    "IceGolemite": 2491,
+    "IceSpirits": 2726,
+    "Log": 403,
+    "Musketeer": 2542,
+    "Skeletons": 2746
    }
   },
   "hog_cycle__vs__push": {
@@ -768,6 +853,16 @@
    "mean_crowns": {
     "agent": 1.53,
     "opponent": 0.01
+   },
+   "agent_cards": {
+    "Cannon": 54,
+    "Fireball": 695,
+    "HogRider": 2564,
+    "IceGolemite": 2114,
+    "IceSpirits": 2474,
+    "Log": 370,
+    "Musketeer": 2474,
+    "Skeletons": 2440
    }
   },
   "hog_cycle__vs__patient": {
@@ -822,6 +917,16 @@
    "mean_crowns": {
     "agent": 2.1775,
     "opponent": 0.0175
+   },
+   "agent_cards": {
+    "Cannon": 55,
+    "Fireball": 546,
+    "HogRider": 2312,
+    "IceGolemite": 1796,
+    "IceSpirits": 2226,
+    "Log": 301,
+    "Musketeer": 2178,
+    "Skeletons": 2138
    }
   }
  }
